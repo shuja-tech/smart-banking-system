@@ -948,11 +948,13 @@
 
 <script>
 // ══════════════════════════════════════
-// USER STORE (in-memory — swap for backend)
+// USER STORE (backend-backed)
 // ══════════════════════════════════════
-const DB = {};  // email -> user object
 let currentUser = null;
-let accCounter = 1000;
+const API_BASE = 'http://127.0.0.1:5000';
+// If you open index.html directly via file:// or Live Server, set:
+// const API_BASE = 'http://127.0.0.1:5000';
+
 
 function switchTab(tab) {
   document.getElementById('tab-login').classList.toggle('active', tab === 'login');
@@ -979,7 +981,7 @@ function showOk(id, msg) {
 }
 
 // ── SIGNUP ──
-function doSignup() {
+async function doSignup() {
   clearErrors();
   const fname = document.getElementById('su-fname').value.trim();
   const lname = document.getElementById('su-lname').value.trim();
@@ -989,28 +991,29 @@ function doSignup() {
   const type  = document.getElementById('su-type').value;
   const pass  = document.getElementById('su-pass').value;
 
-  if (!fname || !lname) { showError('su-err', 'Please enter your full name.'); return; }
-  if (!email || !email.includes('@')) { showError('su-err', 'Please enter a valid email address.'); return; }
-  if (pass.length < 6) { showError('su-err', 'Password must be at least 6 characters.'); return; }
-  if (DB[email]) { showError('su-err', 'An account with this email already exists. Please sign in.'); return; }
+  try {
+    const res = await fetch(API_BASE + '/api/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fname, lname, cnic, email, phone, type, password: pass })
+    });
 
-  accCounter++;
-  const user = {
-    fname, lname,
-    fullName: fname + ' ' + lname,
-    initials: (fname[0] + lname[0]).toUpperCase(),
-    cnic, email, phone, type, pass,
-    accId: 'ACC-' + String(accCounter).padStart(4,'0'),
-    joined: new Date().toLocaleDateString('en-PK', {day:'2-digit', month:'short', year:'numeric'})
-  };
-  DB[email] = user;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      showError('su-err', data.error || 'Signup failed');
+      return;
+    }
 
-  showOk('su-ok', 'Account created! Signing you in…');
-  setTimeout(() => loginSuccess(user), 900);
+    showOk('su-ok', 'Account created! Signing you in…');
+    setTimeout(() => loginSuccess(data.user), 300);
+  } catch (e) {
+    showError('su-err', 'Network/server error. Is Flask running?');
+  }
 }
 
+
 // ── LOGIN ──
-function doLogin() {
+async function doLogin() {
   clearErrors();
   const email = document.getElementById('li-email').value.trim().toLowerCase();
   const pass  = document.getElementById('li-pass').value;
@@ -1018,12 +1021,25 @@ function doLogin() {
   if (!email) { showError('login-err', 'Please enter your email address.'); return; }
   if (!pass)  { showError('login-err', 'Please enter your password.'); return; }
 
-  const user = DB[email];
-  if (!user) { showError('login-err', 'No account found with this email. Please create an account first.'); return; }
-  if (user.pass !== pass) { showError('login-err', 'Incorrect password. Please try again.'); return; }
+  try {
+    const res = await fetch(API_BASE + '/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pass })
+    });
 
-  loginSuccess(user);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      showError('login-err', data.error || 'Login failed');
+      return;
+    }
+
+    loginSuccess(data.user);
+  } catch (e) {
+    showError('login-err', 'Network/server error. Is Flask running?');
+  }
 }
+
 
 // ── LOGIN SUCCESS ──
 function loginSuccess(user) {
@@ -1071,6 +1087,7 @@ function doLogout() {
   clearErrors();
   switchTab('login');
 }
+
 
 // ══════════════════════════════════════
 // NAVIGATION
@@ -1135,25 +1152,41 @@ document.getElementById('modal').addEventListener('click', e => { if (e.target =
 // TOKEN ISSUANCE
 // ══════════════════════════════════════
 const tokenCounters = { senior:99, utility:225, general:315, loan:35 };
-function issueToken(type) {
+async function issueToken(type) {
   const nameIds  = { senior:'senior-name', utility:'utility-account', general:'general-name', loan:'loan-name' };
-  const prefixes = { senior:'S', utility:'U', general:'G', loan:'L' };
   const el = document.getElementById(nameIds[type]);
   const name = el ? el.value.trim() : '';
   if (!name) { showToast('Please fill in customer details', 'error'); return; }
-  tokenCounters[type]++;
-  const token = prefixes[type] + '-' + String(tokenCounters[type]).padStart(4,'0');
-  const time  = new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
-  const algoLabels = { senior:'Priority Queue — sorted P1→P4', utility:'SJF Queue — sorted by burst time', general:'Round Robin — time quantum 5 min', loan:'LJF Queue — sorted by longest burst' };
-  openModal('Token Issued: ' + token, 'Customer added to queue successfully',
-    '<div style="background:var(--surface2);border-radius:10px;padding:18px;text-align:center;margin-bottom:16px">' +
-    '<div style="font-family:\'DM Serif Display\',serif;font-size:36px;letter-spacing:2px;color:var(--accent-gold)">' + token + '</div>' +
-    '<div style="font-size:12px;color:var(--text-muted);margin-top:6px">Issued at ' + time + '</div></div>' +
-    '<div style="font-size:13px;color:var(--text-dim);margin-bottom:6px"><strong style="color:var(--text)">Customer:</strong> ' + name + '</div>' +
-    '<div style="font-size:12px;color:var(--text-muted);padding:10px 14px;background:rgba(255,255,255,0.03);border-radius:8px;margin-top:8px">' + algoLabels[type] + '</div>'
-  );
-  clearForm(type);
+
+  try {
+    const res = await fetch(API_BASE + '/api/queue/' + type, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      showToast(data.error || 'Failed to issue token', 'error');
+      return;
+    }
+
+    const t = data.token;
+    openModal(
+      'Token Issued: ' + t.token,
+      'Customer added to queue successfully',
+      '<div style="background:var(--surface2);border-radius:10px;padding:18px;text-align:center;margin-bottom:16px">' +
+        '<div style="font-family:\'DM Serif Display\',serif;font-size:36px;letter-spacing:2px;color:var(--accent-gold)">' + t.token + '</div>' +
+        '<div style="font-size:12px;color:var(--text-muted);margin-top:6px">Issued at ' + t.time + '</div></div>' +
+        '<div style="font-size:13px;color:var(--text-dim);margin-bottom:6px"><strong style="color:var(--text)">Customer:</strong> ' + (t.customerName || name) + '</div>' +
+        '<div style="font-size:12px;color:var(--text-muted);padding:10px 14px;background:rgba(255,255,255,0.03);border-radius:8px;margin-top:8px">' + (t.algoLabel || '') + '</div>'
+    );
+    clearForm(type);
+  } catch (e) {
+    showToast('Network/server error. Is Flask running?', 'error');
+  }
 }
+
 
 function clearForm(type) {
   const ids = { senior:['senior-name','senior-age'], utility:['utility-account','utility-amount'], general:['general-name','general-account','general-time'], loan:['loan-name','loan-amount','loan-cnic','loan-income'] };
