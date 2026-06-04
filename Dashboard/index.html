@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Banking System — Smart Banking System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111418;
+    --surface2: #181d24;
+    --border: rgba(255,255,255,0.07);
+    --border-strong: rgba(255,255,255,0.13);
+    --text: #e8eaf0;
+    --text-muted: #6b7280;
+    --text-dim: #9ca3af;
+    --accent-gold: #c9a84c;
+    --accent-gold-light: #e8c97a;
+    --accent-blue: #3b82f6;
+    --accent-green: #10b981;
+    --accent-red: #ef4444;
+    --accent-purple: #8b5cf6;
+    --priority-color: #f59e0b;
+    --sjf-color: #3b82f6;
+    --rr-color: #10b981;
+    --ljf-color: #8b5cf6;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --shadow: 0 4px 32px rgba(0,0,0,0.5);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #2a2f3a; border-radius: 3px; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events: none; z-index: 0; opacity: 0.4; }
+
+  /* ══════════════════════════════════════
+     AUTH SCREEN
+  ══════════════════════════════════════ */
+  #auth-screen {
+    position: fixed; inset: 0; z-index: 500;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .auth-wrap {
+    display: flex; width: 100%; max-width: 900px;
+    min-height: 560px; border-radius: 24px; overflow: hidden;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+    animation: authIn .4s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes authIn { from{opacity:0;transform:scale(.96)} to{opacity:1;transform:none} }
+
+  /* Left panel */
+  .auth-panel-left {
+    flex: 1; background: linear-gradient(145deg, #0f1318 0%, #141b24 100%);
+    padding: 3rem; display: flex; flex-direction: column; justify-content: space-between;
+    border-right: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .auth-panel-left::before {
+    content: ''; position: absolute; width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+    top: -80px; left: -80px; pointer-events: none;
+  }
+  .auth-panel-left::after {
+    content: ''; position: absolute; width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%);
+    bottom: 40px; right: -40px; pointer-events: none;
+  }
+  .auth-brand { position: relative; z-index: 1; }
+  .auth-brand-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; color: var(--accent-gold);
+  }
+  .auth-brand-name span { color: var(--text); }
+  .auth-brand-tag {
+    font-size: 11px; color: var(--text-muted);
+    letter-spacing: 1.2px; text-transform: uppercase; margin-top: 4px;
+  }
+  .auth-left-features { position: relative; z-index: 1; }
+  .auth-feature {
+    display: flex; align-items: flex-start; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .auth-feature-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  }
+  .auth-feature-text .ft-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .auth-feature-text .ft-sub { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+  .auth-left-footer { font-size: 11px; color: var(--text-muted); position: relative; z-index: 1; }
+
+  /* Right panel */
+  .auth-panel-right {
+    width: 420px; flex-shrink: 0;
+    background: var(--surface);
+    padding: 3rem 2.5rem; display: flex; flex-direction: column; justify-content: center;
+  }
+  .auth-tabs {
+    display: flex; gap: 0; margin-bottom: 2rem;
+    background: var(--surface2); border-radius: 10px; padding: 4px;
+  }
+  .auth-tab-btn {
+    flex: 1; padding: 8px; border: none; background: none;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); cursor: pointer; border-radius: 7px;
+    transition: all .2s;
+  }
+  .auth-tab-btn.active { background: var(--bg); color: var(--text); }
+
+  .auth-form { display: none; }
+  .auth-form.active { display: block; animation: fadeSlide .25s ease; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+  .auth-form-title { font-family: 'DM Serif Display', serif; font-size: 1.5rem; margin-bottom: 4px; }
+  .auth-form-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 1.75rem; line-height: 1.5; }
+
+  .af-group { margin-bottom: 14px; }
+  .af-label { font-size: 11px; color: var(--text-dim); font-weight: 500; letter-spacing: 0.3px; display: block; margin-bottom: 6px; }
+  .af-input, .af-select {
+    width: 100%; padding: 10px 14px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 13px;
+    font-family: 'DM Sans', sans-serif; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .af-input:focus, .af-select:focus {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+  }
+  .af-input::placeholder { color: var(--text-muted); }
+  .af-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .af-select option { background: var(--surface2); }
+
+  .af-btn {
+    width: 100%; padding: 11px;
+    background: var(--accent-gold); color: #0a0c0f;
+    border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 600;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    transition: background .15s, transform .1s;
+    margin-top: 4px;
+  }
+  .af-btn:hover { background: var(--accent-gold-light); }
+  .af-btn:active { transform: scale(0.99); }
+
+  .af-error {
+    background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 12px; color: #f87171; margin-bottom: 14px; display: none;
+  }
+  .af-error.show { display: block; }
+  .af-success {
+    background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 12px; color: #34d399; margin-bottom: 14px; display: none;
+  }
+  .af-success.show { display: block; }
+
+  .af-divider {
+    text-align: center; font-size: 11px; color: var(--text-muted);
+    margin: 14px 0; position: relative;
+  }
+  .af-divider::before, .af-divider::after {
+    content: ''; position: absolute; top: 50%; width: 40%; height: 1px;
+    background: var(--border);
+  }
+  .af-divider::before { left: 0; }
+  .af-divider::after { right: 0; }
+  .af-switch { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 14px; }
+  .af-switch a { color: var(--accent-gold); cursor: pointer; text-decoration: none; }
+  .af-switch a:hover { color: var(--accent-gold-light); }
+
+  @media (max-width: 720px) {
+    .auth-panel-left { display: none; }
+    .auth-panel-right { width: 100%; }
+    .auth-wrap { max-width: 440px; }
+  }
+
+  /* ══════════════════════════════════════
+     MAIN APP (hidden until logged in)
+  ══════════════════════════════════════ */
+  #app-screen { display: none; }
+  #app-screen.visible { display: flex; }
+
+  .app { display: flex; min-height: 100vh; position: relative; z-index: 1; width: 100%; }
+
+  /* SIDEBAR */
+  .sidebar { width: 260px; min-height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; transition: transform 0.3s ease; }
+  .sidebar-logo { padding: 28px 24px 24px; border-bottom: 1px solid var(--border); }
+  .sidebar-logo .brand { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--accent-gold); letter-spacing: 0.5px; }
+  .sidebar-logo .brand span { color: var(--text); }
+  .sidebar-logo .tagline { font-size: 11px; color: var(--text-muted); margin-top: 4px; letter-spacing: 0.8px; text-transform: uppercase; }
+  .sidebar-nav { flex: 1; padding: 20px 12px; overflow-y: auto; }
+  .nav-section-label { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); padding: 4px 12px 8px; margin-top: 8px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; cursor: pointer; transition: all 0.15s ease; margin-bottom: 2px; position: relative; text-decoration: none; color: var(--text-dim); font-size: 14px; font-weight: 400; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--surface2); color: var(--text); }
+  .nav-item.active::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 3px; height: 60%; border-radius: 2px; background: var(--accent-gold); }
+  .nav-item .nav-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; background: rgba(255,255,255,0.04); }
+  .nav-item.active .nav-icon, .nav-item:hover .nav-icon { background: rgba(255,255,255,0.08); }
+  .nav-item .algo-badge { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: 500; letter-spacing: 0.5px; }
+
+  /* Sidebar user card */
+  .sidebar-footer { padding: 16px; border-top: 1px solid var(--border); }
+  .user-card { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; background: var(--surface2); }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #c9a84c, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; color: white; }
+  .user-info .user-name { font-size: 13px; font-weight: 500; }
+  .user-info .user-id { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .logout-btn { margin-left: auto; background: none; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer; padding: 4px; border-radius: 4px; transition: color .15s; }
+  .logout-btn:hover { color: var(--accent-red); }
+
+  /* MAIN */
+  .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar { height: 64px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); background: rgba(10,12,15,0.8); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 50; }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .page-title { font-size: 16px; font-weight: 500; }
+  .breadcrumb { font-size: 12px; color: var(--text-muted); }
+  .breadcrumb span { color: var(--text-dim); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .topbar-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-dim); font-size: 16px; transition: all 0.15s; }
+  .topbar-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+  /* Topbar welcome chip */
+  .topbar-user {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 100px; padding: 4px 12px 4px 4px;
+    font-size: 12px; font-weight: 500;
+  }
+  .topbar-user-avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, #c9a84c, #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: white; flex-shrink: 0;
+  }
+
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* PAGES */
+  .page { display: none; padding: 32px; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+  .section-header { margin-bottom: 28px; }
+  .section-header h1 { font-family: 'DM Serif Display', serif; font-size: 28px; font-weight: 400; color: var(--text); margin-bottom: 6px; }
+  .section-header p { color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+  .algo-tag { display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 4px 10px; border-radius: 20px; margin-top: 10px; font-weight: 500; letter-spacing: 0.3px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; }
+  .card-sm { padding: 16px 20px; border-radius: var(--radius); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
+
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .stat-card.gold::before { background: linear-gradient(90deg, var(--accent-gold), transparent); }
+  .stat-card.blue::before { background: linear-gradient(90deg, var(--accent-blue), transparent); }
+  .stat-card.green::before { background: linear-gradient(90deg, var(--accent-green), transparent); }
+  .stat-card.purple::before { background: linear-gradient(90deg, var(--accent-purple), transparent); }
+  .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .stat-value { font-size: 26px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+  .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  .stat-change { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+  .stat-change.up { color: var(--accent-green); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); font-weight: 500; padding: 10px 16px; text-align: left; }
+  td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  tbody tr:hover td { background: rgba(255,255,255,0.02); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .badge-green { background: rgba(16,185,129,0.12); color: var(--accent-green); }
+  .badge-yellow { background: rgba(245,158,11,0.12); color: #f59e0b; }
+  .badge-blue { background: rgba(59,130,246,0.12); color: var(--accent-blue); }
+  .badge-red { background: rgba(239,68,68,0.12); color: var(--accent-red); }
+  .badge-purple { background: rgba(139,92,246,0.12); color: var(--accent-purple); }
+  .badge-gray { background: rgba(255,255,255,0.06); color: var(--text-muted); }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: none; font-family: 'DM Sans', sans-serif; }
+  .btn-primary { background: var(--accent-gold); color: #0a0c0f; }
+  .btn-primary:hover { background: var(--accent-gold-light); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); border-color: var(--border-strong); }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-label { font-size: 12px; color: var(--text-dim); margin-bottom: 7px; display: block; font-weight: 500; }
+  .form-input, .form-select, .form-textarea { width: 100%; padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; font-family: 'DM Sans', sans-serif; transition: border-color 0.15s; outline: none; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent-gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.1); }
+  .form-select option { background: var(--surface2); }
+  .form-hint { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+
+  .progress-bar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+
+  .queue-strip { display: flex; gap: 8px; padding: 16px; background: var(--surface2); border-radius: var(--radius); overflow-x: auto; min-height: 60px; align-items: center; }
+  .queue-item { flex-shrink: 0; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 500; font-family: 'JetBrains Mono', monospace; border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 2px; min-width: 80px; text-align: center; }
+  .queue-item .q-id { font-size: 10px; opacity: 0.6; }
+
+  [data-algo="priority"] .algo-tag { background: rgba(245,158,11,0.12); color: #f59e0b; border: 1px solid rgba(245,158,11,0.2); }
+  [data-algo="sjf"] .algo-tag { background: rgba(59,130,246,0.12); color: var(--accent-blue); border: 1px solid rgba(59,130,246,0.2); }
+  [data-algo="rr"] .algo-tag { background: rgba(16,185,129,0.12); color: var(--accent-green); border: 1px solid rgba(16,185,129,0.2); }
+  [data-algo="ljf"] .algo-tag { background: rgba(139,92,246,0.12); color: var(--accent-purple); border: 1px solid rgba(139,92,246,0.2); }
+
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .timeline-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .timeline-content .t-title { font-size: 13px; font-weight: 500; }
+  .timeline-content .t-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .timeline-content .t-time { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .toast-container { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 9999; }
+  .toast { background: var(--surface2); border: 1px solid var(--border-strong); border-radius: 10px; padding: 14px 18px; display: flex; align-items: center; gap: 10px; font-size: 13px; min-width: 280px; animation: slideUp 0.3s ease; box-shadow: var(--shadow); }
+  @keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+  .toast-icon { font-size: 16px; }
+  .toast.success { border-color: rgba(16,185,129,0.3); }
+  .toast.success .toast-icon::before { content: '✓'; color: var(--accent-green); }
+  .toast.error .toast-icon::before { content: '✕'; color: var(--accent-red); }
+  .toast.info .toast-icon::before { content: 'ℹ'; color: var(--accent-blue); }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 28px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; animation: fadeIn 0.2s ease; }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 20px; margin-bottom: 4px; }
+  .modal-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 12px; border: 1px solid var(--border); cursor: pointer; transition: all 0.15s; color: var(--text-dim); }
+  .chip:hover { border-color: var(--border-strong); color: var(--text); }
+  .chip.active { border-color: var(--accent-gold); color: var(--accent-gold); background: rgba(201,168,76,0.08); }
+
+  .gantt-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .gantt-label { font-size: 11px; font-family: 'JetBrains Mono', monospace; width: 64px; color: var(--text-muted); flex-shrink: 0; }
+  .gantt-track { flex: 1; height: 22px; background: var(--surface2); border-radius: 4px; overflow: hidden; display: flex; }
+  .gantt-block { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; color: rgba(0,0,0,0.8); }
+
+  .algo-info { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--radius); background: rgba(255,255,255,0.03); border: 1px solid var(--border); margin-bottom: 24px; }
+  .algo-info-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .algo-info-text { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+  .algo-info-text strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 13px; }
+
+  .meter-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .meter-label { font-size: 12px; color: var(--text-dim); width: 100px; flex-shrink: 0; }
+  .meter-bar { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 3px; }
+  .meter-val { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--text-dim); width: 44px; text-align: right; }
+
+  .highlight-box { border-radius: var(--radius); padding: 16px 20px; display: flex; gap: 14px; align-items: center; }
+  .highlight-box.warning { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.15); }
+  .highlight-box.info { background: rgba(59,130,246,0.06); border: 1px solid rgba(59,130,246,0.15); }
+  .highlight-box.success { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.15); }
+
+  .menu-toggle { display: none; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); align-items: center; justify-content: center; cursor: pointer; font-size: 18px; }
+  @media (max-width: 900px) { .menu-toggle { display: flex; } .sidebar { transform: translateX(-100%); } .sidebar.open { transform: none; } .main { margin-left: 0; } .grid-4 { grid-template-columns: repeat(2,1fr); } .grid-3 { grid-template-columns: repeat(2,1fr); } .page { padding: 16px; } }
+  @media (max-width: 600px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+  .overlay-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; }
+  .overlay-bg.open { display: block; }
+
+  /* Greeting banner */
+  .greeting-banner {
+    background: linear-gradient(135deg, rgba(201,168,76,0.08) 0%, rgba(139,92,246,0.05) 100%);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius); padding: 20px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .gb-left .gb-greeting { font-size: 12px; color: var(--text-muted); letter-spacing: 0.5px; }
+  .gb-left .gb-name { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--accent-gold-light); margin-top: 2px; }
+  .gb-left .gb-role { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .gb-right { text-align: right; }
+  .gb-right .gb-token { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+  .gb-right .gb-since { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     AUTH SCREEN
+═══════════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-wrap">
+    <!-- Left info panel -->
+    <div class="auth-panel-left">
+      <div class="auth-brand">
+        <div class="auth-brand-name">Smart <span>Banking System</span></div>
+        <div class="auth-brand-tag">OS-Powered Smart Banking</div>
+      </div>
+      <div class="auth-left-features">
+        <div class="auth-feature">
+          <div class="auth-feature-icon">⭐</div>
+          <div class="auth-feature-text">
+            <div class="ft-title">Priority Scheduling</div>
+            <div class="ft-sub">Senior citizens & special needs customers served first with guaranteed P1 priority.</div>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">⚡</div>
+          <div class="auth-feature-text">
+            <div class="ft-title">Shortest Job First</div>
+            <div class="ft-sub">Utility bills processed in order of burst time — minimize your wait.</div>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">↻</div>
+          <div class="auth-feature-text">
+            <div class="ft-title">Round Robin Fairness</div>
+            <div class="ft-sub">General banking with fixed time quantum — no customer waits forever.</div>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">◈</div>
+          <div class="auth-feature-text">
+            <div class="ft-title">Longest Job First</div>
+            <div class="ft-sub">Complex loans handled first so heavy processing never stalls the queue.</div>
+          </div>
+        </div>
+      </div>
+      <div class="auth-left-footer">© 2025 Smart Banking System · OS Scheduling Project · Secure Banking Platform</div>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="auth-panel-right">
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab-btn" id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="auth-form active" id="form-login">
+        <div class="auth-form-title">Welcome back</div>
+        <div class="auth-form-sub">Sign in to access your banking dashboard and queue services.</div>
+        <div class="af-error" id="login-err"></div>
+        <div class="af-success" id="login-ok"></div>
+        <div class="af-group">
+          <label class="af-label">Email Address</label>
+          <input class="af-input" type="email" id="li-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+        <div class="af-group">
+          <label class="af-label">Password</label>
+          <input class="af-input" type="password" id="li-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+        <button class="af-btn" onclick="doLogin()">Sign In to Smart Banking System</button>
+        <div class="af-divider">or</div>
+        <div class="af-switch">New to Smart Banking System? <a onclick="switchTab('signup')">Create a free account</a></div>
+        <div style="margin-top:12px;padding:10px 14px;background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.1);border-radius:8px;font-size:11px;color:var(--text-muted)">
+          Demo tip: register an account first, then sign in with those credentials.
+        </div>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div class="auth-form" id="form-signup">
+        <div class="auth-form-title">Open an Account</div>
+        <div class="auth-form-sub">Create your Smart Banking System profile to access all smart banking services.</div>
+        <div class="af-error" id="su-err"></div>
+        <div class="af-success" id="su-ok"></div>
+        <div class="af-row">
+          <div class="af-group">
+            <label class="af-label">First Name</label>
+            <input class="af-input" type="text" id="su-fname" placeholder="Ahmed"/>
+          </div>
+          <div class="af-group">
+            <label class="af-label">Last Name</label>
+            <input class="af-input" type="text" id="su-lname" placeholder="Raza"/>
+          </div>
+        </div>
+        <div class="af-group">
+          <label class="af-label">CNIC Number</label>
+          <input class="af-input" type="text" id="su-cnic" placeholder="XXXXX-XXXXXXX-X" maxlength="15"/>
+        </div>
+        <div class="af-group">
+          <label class="af-label">Email Address</label>
+          <input class="af-input" type="email" id="su-email" placeholder="you@example.com"/>
+        </div>
+        <div class="af-row">
+          <div class="af-group">
+            <label class="af-label">Phone</label>
+            <input class="af-input" type="tel" id="su-phone" placeholder="03XX-XXXXXXX"/>
+          </div>
+          <div class="af-group">
+            <label class="af-label">Account Type</label>
+            <select class="af-select" id="su-type">
+              <option>Current Account</option>
+              <option>Savings Account</option>
+              <option>Business Account</option>
+              <option>Senior Account</option>
+            </select>
+          </div>
+        </div>
+        <div class="af-group">
+          <label class="af-label">Password</label>
+          <input class="af-input" type="password" id="su-pass" placeholder="Min. 6 characters" onkeydown="if(event.key==='Enter')doSignup()"/>
+        </div>
+        <button class="af-btn" onclick="doSignup()">Create Account</button>
+        <div class="af-switch" style="margin-top:14px">Already registered? <a onclick="switchTab('login')">Sign in here</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN APP
+═══════════════════════════════════════════ -->
+<div id="app-screen">
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">Smart <span>Banking System</span></div>
+      <div class="tagline">OS-Powered Smart Banking</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard', this)">
+        <div class="nav-icon">⬡</div> Dashboard
+      </a>
+      <div class="nav-section-label" style="margin-top:12px">Service Queues</div>
+      <a class="nav-item" data-page="senior" onclick="navigate('senior', this)">
+        <div class="nav-icon">⭐</div> Senior Citizens
+        <span class="algo-badge" style="background:rgba(245,158,11,0.12);color:#f59e0b;">PRIORITY</span>
+      </a>
+      <a class="nav-item" data-page="utility" onclick="navigate('utility', this)">
+        <div class="nav-icon">⚡</div> Utility Payments
+        <span class="algo-badge" style="background:rgba(59,130,246,0.12);color:#3b82f6;">SJF</span>
+      </a>
+      <a class="nav-item" data-page="general" onclick="navigate('general', this)">
+        <div class="nav-icon">↻</div> General Services
+        <span class="algo-badge" style="background:rgba(16,185,129,0.12);color:#10b981;">RR</span>
+      </a>
+      <a class="nav-item" data-page="loans" onclick="navigate('loans', this)">
+        <div class="nav-icon">◈</div> Loan Processing
+        <span class="algo-badge" style="background:rgba(139,92,246,0.12);color:#8b5cf6;">LJF</span>
+      </a>
+      <div class="nav-section-label" style="margin-top:12px">Management</div>
+      <a class="nav-item" data-page="queue_mgmt" onclick="navigate('queue_mgmt', this)">
+        <div class="nav-icon">≡</div> Queue Monitor
+      </a>
+      <a class="nav-item" data-page="reports" onclick="navigate('reports', this)">
+        <div class="nav-icon">↗</div> Reports & Analytics
+      </a>
+      <a class="nav-item" data-page="settings" onclick="navigate('settings', this)">
+        <div class="nav-icon">⚙</div> Settings
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="sb-avatar">AR</div>
+        <div class="user-info">
+          <div class="user-name" id="sb-name">Ahmed Raza</div>
+          <div class="user-id" id="sb-id">ACC-0000</div>
+        </div>
+        <button class="logout-btn" title="Sign out" onclick="doLogout()">⏻</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="overlay-bg" id="overlayBg" onclick="closeSidebar()"></div>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div>
+          <div class="page-title" id="topbarTitle">Dashboard</div>
+          <div class="breadcrumb">Smart Banking System <span>/ <span id="topbarCrumb">Overview</span></span></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-dot" title="System Online"></div>
+        <div class="topbar-user" id="topbar-user">
+          <div class="topbar-user-avatar" id="tb-avatar">AR</div>
+          <span id="tb-name">Ahmed Raza</span>
+        </div>
+        <div class="topbar-btn" title="Notifications" onclick="showToast('No new alerts', 'info')">🔔</div>
+      </div>
+    </div>
+
+    <!-- ── DASHBOARD PAGE ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="greeting-banner" id="greeting-banner">
+        <div class="gb-left">
+          <div class="gb-greeting">Good day,</div>
+          <div class="gb-name" id="gb-name">Ahmed Raza</div>
+          <div class="gb-role" id="gb-role">Current Account · ACC-0000</div>
+        </div>
+        <div class="gb-right">
+          <div class="gb-token" id="gb-joined">Joined: —</div>
+          <div class="gb-since" id="gb-email">—</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h1>Live Overview</h1>
+        <p>Real-time status of all service queues and scheduling activity.</p>
+      </div>
+      <div class="grid-4" style="margin-bottom:24px">
+        <div class="stat-card gold"><div class="stat-label">Active Tokens</div><div class="stat-value" style="color:var(--accent-gold-light)">247</div><div class="stat-sub"><span class="stat-change up">↑ 12%</span> from yesterday</div></div>
+        <div class="stat-card blue"><div class="stat-label">Processed Today</div><div class="stat-value" style="color:#93c5fd">1,084</div><div class="stat-sub"><span class="stat-change up">↑ 5%</span> efficiency</div></div>
+        <div class="stat-card green"><div class="stat-label">Avg Wait Time</div><div class="stat-value" style="color:#6ee7b7">4.2<span style="font-size:14px;font-weight:400">min</span></div><div class="stat-sub"><span class="stat-change up">↓ 18%</span> improved</div></div>
+        <div class="stat-card purple"><div class="stat-label">CPU Utilization</div><div class="stat-value" style="color:#c4b5fd">83<span style="font-size:14px;font-weight:400">%</span></div><div class="stat-sub">Scheduler load</div></div>
+      </div>
+      <div class="section-title">Active Sections</div>
+      <div class="grid-4" style="margin-bottom:28px">
+        <div class="card card-sm" style="border-top:2px solid var(--priority-color);cursor:pointer" onclick="navigate('senior', document.querySelector('[data-page=senior]'))">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:13px;font-weight:500">Senior Citizens</span><span class="badge badge-yellow">PRIORITY</span></div>
+          <div style="font-size:22px;font-weight:600;font-family:'JetBrains Mono',monospace;margin-bottom:6px">18</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">In queue</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:72%;background:var(--priority-color)"></div></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px">72% capacity</div>
+        </div>
+        <div class="card card-sm" style="border-top:2px solid var(--sjf-color);cursor:pointer" onclick="navigate('utility', document.querySelector('[data-page=utility]'))">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:13px;font-weight:500">Utility Payments</span><span class="badge badge-blue">SJF</span></div>
+          <div style="font-size:22px;font-weight:600;font-family:'JetBrains Mono',monospace;margin-bottom:6px">43</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">In queue</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:55%;background:var(--sjf-color)"></div></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px">55% capacity</div>
+        </div>
+        <div class="card card-sm" style="border-top:2px solid var(--rr-color);cursor:pointer" onclick="navigate('general', document.querySelector('[data-page=general]'))">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:13px;font-weight:500">General Services</span><span class="badge badge-green">ROUND ROBIN</span></div>
+          <div style="font-size:22px;font-weight:600;font-family:'JetBrains Mono',monospace;margin-bottom:6px">31</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">In queue</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:40%;background:var(--rr-color)"></div></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px">40% capacity</div>
+        </div>
+        <div class="card card-sm" style="border-top:2px solid var(--ljf-color);cursor:pointer" onclick="navigate('loans', document.querySelector('[data-page=loans]'))">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:13px;font-weight:500">Loan Processing</span><span class="badge badge-purple">LJF</span></div>
+          <div style="font-size:22px;font-weight:600;font-family:'JetBrains Mono',monospace;margin-bottom:6px">9</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">In queue</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:18%;background:var(--ljf-color)"></div></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px">18% capacity</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">Recent Transactions</div>
+          <div class="timeline">
+            <div class="timeline-item"><div class="timeline-dot" style="background:#f59e0b"></div><div class="timeline-content"><div class="t-title">Senior: Token S-0091 served</div><div class="t-sub">Pension withdrawal — PKR 45,000</div><div class="t-time">09:42 AM</div></div></div>
+            <div class="timeline-item"><div class="timeline-dot" style="background:#3b82f6"></div><div class="timeline-content"><div class="t-title">Utility: KESC Bill processed</div><div class="t-sub">Token U-0217 — PKR 8,400</div><div class="t-time">09:39 AM</div></div></div>
+            <div class="timeline-item"><div class="timeline-dot" style="background:#10b981"></div><div class="timeline-content"><div class="t-title">General: Account Update</div><div class="t-sub">Token G-0305 — Name change</div><div class="t-time">09:35 AM</div></div></div>
+            <div class="timeline-item"><div class="timeline-dot" style="background:#8b5cf6"></div><div class="timeline-content"><div class="t-title">Loan: SME Loan Approved</div><div class="t-sub">Token L-0028 — PKR 2.5M</div><div class="t-time">09:21 AM</div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Algorithm Overview</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="padding:14px;background:var(--surface2);border-radius:var(--radius);border-left:3px solid var(--priority-color)"><div style="font-size:12px;font-weight:600;color:#f59e0b;margin-bottom:4px">PRIORITY SCHEDULING</div><div style="font-size:12px;color:var(--text-muted);line-height:1.5">Senior Citizens & disabled customers. Higher priority = served first. Non-preemptive.</div></div>
+            <div style="padding:14px;background:var(--surface2);border-radius:var(--radius);border-left:3px solid var(--sjf-color)"><div style="font-size:12px;font-weight:600;color:var(--accent-blue);margin-bottom:4px">SHORTEST JOB FIRST</div><div style="font-size:12px;color:var(--text-muted);line-height:1.5">Utility payments. Minimal service time tasks processed first, minimising average wait.</div></div>
+            <div style="padding:14px;background:var(--surface2);border-radius:var(--radius);border-left:3px solid var(--rr-color)"><div style="font-size:12px;font-weight:600;color:var(--accent-green);margin-bottom:4px">ROUND ROBIN</div><div style="font-size:12px;color:var(--text-muted);line-height:1.5">General banking. Fixed time quantum per customer. Fair scheduling, no starvation.</div></div>
+            <div style="padding:14px;background:var(--surface2);border-radius:var(--radius);border-left:3px solid var(--ljf-color)"><div style="font-size:12px;font-weight:600;color:var(--accent-purple);margin-bottom:4px">LONGEST JOB FIRST</div><div style="font-size:12px;color:var(--text-muted);line-height:1.5">Loan processing. Longest burst time gets priority — frees up specialist resources.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SENIOR CITIZENS PAGE ── -->
+    <div class="page" id="page-senior" data-algo="priority">
+      <div class="section-header"><h1>Senior Citizens Counter</h1><p>Dedicated counter for senior citizens (65+) and persons with disabilities. Highest service priority guaranteed.</p><div class="algo-tag">⭐ Priority Scheduling — Non-Preemptive</div></div>
+      <div class="algo-info"><div class="algo-info-icon">🧠</div><div class="algo-info-text"><strong>Priority Scheduling Algorithm</strong>Each customer is assigned a priority value (P1=Critical, P4=Normal). The scheduler always picks the highest priority process. Senior citizens and differently-abled customers receive P1 by default. Arrival time (FCFS) breaks ties.</div></div>
+      <div class="grid-4" style="margin-bottom:24px">
+        <div class="stat-card gold"><div class="stat-label">Queue Size</div><div class="stat-value" style="color:var(--accent-gold-light)">18</div><div class="stat-sub">4 at P1 · 8 at P2 · 6 at P3</div></div>
+        <div class="stat-card gold"><div class="stat-label">Avg Wait</div><div class="stat-value" style="color:var(--accent-gold-light)">6.1<span style="font-size:14px;font-weight:400">min</span></div><div class="stat-sub">Target: &lt; 8 min</div></div>
+        <div class="stat-card gold"><div class="stat-label">Served Today</div><div class="stat-value" style="color:var(--accent-gold-light)">142</div><div class="stat-sub">↑ from 118 yesterday</div></div>
+        <div class="stat-card gold"><div class="stat-label">Satisfaction</div><div class="stat-value" style="color:var(--accent-gold-light)">94<span style="font-size:14px">%</span></div><div class="stat-sub">Excellent rating</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="section-title">Live Priority Queue</div>
+          <div class="table-wrap"><table><thead><tr><th>Token</th><th>Customer</th><th>Priority</th><th>Service</th><th>Wait</th><th>Status</th></tr></thead><tbody>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">S-0094</span></td><td>Zubeda Bibi, 78</td><td><span class="badge badge-red">P1 — Critical</span></td><td>Pension</td><td>2 min</td><td><span class="badge badge-green">● Serving</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">S-0095</span></td><td>M. Farooq, 82</td><td><span class="badge badge-red">P1 — Critical</span></td><td>Withdrawal</td><td>5 min</td><td><span class="badge badge-yellow">● Next</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">S-0096</span></td><td>Nasreen Akhtar, 71</td><td><span class="badge badge-yellow">P2 — High</span></td><td>Account</td><td>9 min</td><td><span class="badge badge-gray">Waiting</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">S-0097</span></td><td>Abdul Rashid, 68</td><td><span class="badge badge-yellow">P2 — High</span></td><td>Transfer</td><td>12 min</td><td><span class="badge badge-gray">Waiting</span></td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Issue New Token</div>
+          <div class="form-group"><label class="form-label">Customer Name</label><input type="text" class="form-input" placeholder="Full name" id="senior-name"/></div>
+          <div class="form-group"><div class="grid-2"><div><label class="form-label">Age</label><input type="number" class="form-input" placeholder="65+" id="senior-age"/></div><div><label class="form-label">Priority Level</label><select class="form-select" id="senior-priority"><option value="P1">P1 — Critical (80+)</option><option value="P2" selected>P2 — High (65–79)</option><option value="P3">P3 — Medium</option></select></div></div></div>
+          <div class="form-group"><label class="form-label">Service Required</label><select class="form-select" id="senior-service"><option>Pension Disbursement</option><option>Cash Withdrawal</option><option>Account Statement</option><option>Fund Transfer</option><option>Cheque Clearance</option></select></div>
+          <div class="form-group"><label class="form-label">Special Requirements</label><select class="form-select"><option value="">None</option><option>Wheelchair accessible</option><option>Hearing impaired</option><option>Visual impairment</option></select></div>
+          <div style="display:flex;gap:10px"><button class="btn btn-primary" onclick="issueToken('senior')">Issue Token</button><button class="btn btn-ghost" onclick="clearForm('senior')">Clear</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Priority Queue — Gantt Timeline</div>
+        <div class="gantt-row"><div class="gantt-label">S-0094</div><div class="gantt-track"><div class="gantt-block" style="width:15%;background:#ef4444">P1</div></div></div>
+        <div class="gantt-row"><div class="gantt-label">S-0095</div><div class="gantt-track"><div class="gantt-block" style="width:5%;background:transparent"></div><div class="gantt-block" style="width:20%;background:#f97316">P1</div></div></div>
+        <div class="gantt-row"><div class="gantt-label">S-0096</div><div class="gantt-track"><div class="gantt-block" style="width:25%;background:transparent"></div><div class="gantt-block" style="width:12%;background:#f59e0b">P2</div></div></div>
+        <div class="gantt-row"><div class="gantt-label">S-0097</div><div class="gantt-track"><div class="gantt-block" style="width:37%;background:transparent"></div><div class="gantt-block" style="width:18%;background:#eab308">P2</div></div></div>
+        <div style="display:flex;gap:16px;font-size:11px;color:var(--text-muted);margin-top:8px"><span>◼ <span style="color:#ef4444">P1-Critical</span></span><span>◼ <span style="color:#f97316">P1-High</span></span><span>◼ <span style="color:#f59e0b">P2</span></span></div>
+      </div>
+    </div>
+
+    <!-- ── UTILITY PAYMENTS PAGE ── -->
+    <div class="page" id="page-utility" data-algo="sjf">
+      <div class="section-header"><h1>Utility Bill Payments</h1><p>Fast-track counter for electricity, gas, water, and telecom bill payments. Processed by shortest service time.</p><div class="algo-tag">⚡ Shortest Job First (SJF) — Non-Preemptive</div></div>
+      <div class="algo-info"><div class="algo-info-icon">🧠</div><div class="algo-info-text"><strong>Shortest Job First (SJF) Algorithm</strong>Customers with the smallest estimated service time (burst time) are served first. This minimises average waiting time. Burst time is estimated by service type: single bill ≈ 1 min, multiple bills ≈ 3–5 min, disputes ≈ 8+ min.</div></div>
+      <div class="grid-4" style="margin-bottom:24px">
+        <div class="stat-card blue"><div class="stat-label">Queue Size</div><div class="stat-value" style="color:#93c5fd">43</div><div class="stat-sub">Avg burst: 2.4 min</div></div>
+        <div class="stat-card blue"><div class="stat-label">Avg Wait</div><div class="stat-value" style="color:#93c5fd">3.8<span style="font-size:14px;font-weight:400">min</span></div><div class="stat-sub">Optimal for SJF</div></div>
+        <div class="stat-card blue"><div class="stat-label">Served Today</div><div class="stat-value" style="color:#93c5fd">398</div><div class="stat-sub">Highest throughput</div></div>
+        <div class="stat-card blue"><div class="stat-label">Throughput</div><div class="stat-value" style="color:#93c5fd">42<span style="font-size:14px">/hr</span></div><div class="stat-sub">Transactions per hour</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="section-title">SJF Queue (Sorted by Burst Time)</div>
+          <div class="table-wrap"><table><thead><tr><th>Token</th><th>Bill Type</th><th>Burst Time</th><th>Bills</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">U-0221</span></td><td>KESC Electric</td><td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent-green)">1 min</span></td><td>1</td><td>PKR 6,200</td><td><span class="badge badge-green">● Serving</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">U-0218</span></td><td>SSGC Gas</td><td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent-green)">1 min</span></td><td>1</td><td>PKR 2,100</td><td><span class="badge badge-yellow">● Next</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">U-0215</span></td><td>KWSB Water</td><td><span style="font-family:'JetBrains Mono',monospace;color:#fbbf24">2 min</span></td><td>2</td><td>PKR 1,400</td><td><span class="badge badge-gray">Waiting</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">U-0224</span></td><td>Jazz Telecom</td><td><span style="font-family:'JetBrains Mono',monospace;color:#fbbf24">3 min</span></td><td>3</td><td>PKR 4,800</td><td><span class="badge badge-gray">Waiting</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">U-0212</span></td><td>Multi-utility</td><td><span style="font-family:'JetBrains Mono',monospace;color:#f87171">8 min</span></td><td>6</td><td>PKR 18,400</td><td><span class="badge badge-gray">Waiting</span></td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Submit Utility Payment</div>
+          <div class="form-group"><label class="form-label">Customer Account</label><input type="text" class="form-input" placeholder="Account number or CNIC" id="utility-account"/></div>
+          <div class="form-group"><label class="form-label">Bill Type</label><select class="form-select" id="utility-type" onchange="updateBurstTime()"><option value="1">KESC — Electricity (1 min)</option><option value="1">SSGC — Gas (1 min)</option><option value="2">KWSB — Water (2 min)</option><option value="2">Telecom Bill (2 min)</option><option value="4">Multiple Bills (3–5 min)</option><option value="8">Dispute / Correction (8+ min)</option></select></div>
+          <div class="form-group"><label class="form-label">Estimated Burst Time</label><div style="display:flex;align-items:center;gap:10px"><div class="form-input" id="burst-display" style="background:rgba(59,130,246,0.08);border-color:rgba(59,130,246,0.3);color:#93c5fd;font-family:'JetBrains Mono',monospace;cursor:default">1 minute</div><div class="badge badge-blue">Auto-calculated</div></div><div class="form-hint">Burst time determines queue position in SJF</div></div>
+          <div class="form-group"><label class="form-label">Payment Amount (PKR)</label><input type="number" class="form-input" placeholder="0.00" id="utility-amount"/></div>
+          <div style="display:flex;gap:10px"><button class="btn btn-primary" onclick="issueToken('utility')">Add to Queue</button><button class="btn btn-ghost" onclick="clearForm('utility')">Clear</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">SJF vs FCFS — Waiting Time Comparison</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div><div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Shortest Job First Order</div>
+            <div class="meter-row"><div class="meter-label">U-0221 (1m)</div><div class="meter-bar"><div class="meter-fill" style="width:5%;background:#3b82f6"></div></div><div class="meter-val">0 min</div></div>
+            <div class="meter-row"><div class="meter-label">U-0218 (1m)</div><div class="meter-bar"><div class="meter-fill" style="width:10%;background:#3b82f6"></div></div><div class="meter-val">1 min</div></div>
+            <div class="meter-row"><div class="meter-label">U-0215 (2m)</div><div class="meter-bar"><div class="meter-fill" style="width:20%;background:#3b82f6"></div></div><div class="meter-val">2 min</div></div>
+            <div class="meter-row"><div class="meter-label">U-0224 (3m)</div><div class="meter-bar"><div class="meter-fill" style="width:40%;background:#3b82f6"></div></div><div class="meter-val">4 min</div></div>
+            <div class="meter-row"><div class="meter-label">U-0212 (8m)</div><div class="meter-bar"><div class="meter-fill" style="width:70%;background:#3b82f6"></div></div><div class="meter-val">7 min</div></div>
+            <div style="margin-top:10px;padding:10px 14px;background:rgba(59,130,246,0.08);border-radius:8px;font-size:12px"><span style="color:var(--accent-blue);font-weight:600">Avg Wait: 2.8 min</span></div>
+          </div>
+          <div><div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">FCFS Order (for comparison)</div>
+            <div class="meter-row"><div class="meter-label">U-0212 (8m)</div><div class="meter-bar"><div class="meter-fill" style="width:5%;background:#6b7280"></div></div><div class="meter-val">0 min</div></div>
+            <div class="meter-row"><div class="meter-label">U-0215 (2m)</div><div class="meter-bar"><div class="meter-fill" style="width:80%;background:#6b7280"></div></div><div class="meter-val">8 min</div></div>
+            <div class="meter-row"><div class="meter-label">U-0218 (1m)</div><div class="meter-bar"><div class="meter-fill" style="width:100%;background:#6b7280"></div></div><div class="meter-val">10 min</div></div>
+            <div class="meter-row"><div class="meter-label">U-0221 (1m)</div><div class="meter-bar"><div class="meter-fill" style="width:100%;background:#6b7280"></div></div><div class="meter-val">11 min</div></div>
+            <div class="meter-row"><div class="meter-label">U-0224 (3m)</div><div class="meter-bar"><div class="meter-fill" style="width:100%;background:#6b7280"></div></div><div class="meter-val">12 min</div></div>
+            <div style="margin-top:10px;padding:10px 14px;background:rgba(107,114,128,0.08);border-radius:8px;font-size:12px"><span style="color:var(--text-muted);font-weight:600">Avg Wait: 8.2 min</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GENERAL SERVICES PAGE ── -->
+    <div class="page" id="page-general" data-algo="rr">
+      <div class="section-header"><h1>General Banking Services</h1><p>Standard banking counter for account queries, transfers, and general transactions. Fair time-sharing via Round Robin.</p><div class="algo-tag">↻ Round Robin — Time Quantum: 5 min</div></div>
+      <div class="algo-info"><div class="algo-info-icon">🧠</div><div class="algo-info-text"><strong>Round Robin (RR) Algorithm</strong>Every customer gets a fixed time quantum (5 minutes). If their service isn't complete, they re-enter the queue at the back. This ensures no single customer monopolises the counter. Ideal for general banking where service times vary widely.</div></div>
+      <div class="grid-4" style="margin-bottom:24px">
+        <div class="stat-card green"><div class="stat-label">Queue Size</div><div class="stat-value" style="color:#6ee7b7">31</div><div class="stat-sub">Time quantum: 5 min</div></div>
+        <div class="stat-card green"><div class="stat-label">Avg Turnaround</div><div class="stat-value" style="color:#6ee7b7">22<span style="font-size:14px;font-weight:400">min</span></div><div class="stat-sub">Total service time</div></div>
+        <div class="stat-card green"><div class="stat-label">Context Switches</div><div class="stat-value" style="color:#6ee7b7">47</div><div class="stat-sub">Today's re-entries</div></div>
+        <div class="stat-card green"><div class="stat-label">Served Today</div><div class="stat-value" style="color:#6ee7b7">286</div><div class="stat-sub">↑ 8% from yesterday</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="section-title">Round Robin Queue</div>
+          <div class="table-wrap"><table><thead><tr><th>Token</th><th>Service</th><th>Remaining</th><th>Quanta Used</th><th>Status</th></tr></thead><tbody>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">G-0311</span></td><td>Fund Transfer</td><td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent-green)">3 min</span></td><td>1×</td><td><span class="badge badge-green">● Serving</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">G-0309</span></td><td>Account Opening</td><td><span style="font-family:'JetBrains Mono',monospace;color:#fbbf24">12 min</span></td><td>2×</td><td><span class="badge badge-yellow">● Next</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">G-0312</span></td><td>Cheque Deposit</td><td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent-green)">4 min</span></td><td>0×</td><td><span class="badge badge-gray">Waiting</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">G-0307</span></td><td>Loan Inquiry</td><td><span style="font-family:'JetBrains Mono',monospace;color:#f87171">18 min</span></td><td>3×</td><td><span class="badge badge-gray">Re-queued</span></td></tr>
+          </tbody></table></div>
+          <div class="divider"></div>
+          <div class="section-title">Current Quantum Timer</div>
+          <div style="display:flex;align-items:center;gap:14px"><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--text-muted)">G-0311 — Fund Transfer</span><span style="font-family:'JetBrains Mono',monospace;color:var(--accent-green)">3:00 remaining</span></div><div class="progress-bar" style="height:6px"><div class="progress-fill" id="rr-timer" style="width:40%;background:var(--accent-green);transition:width 1s linear"></div></div></div></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Add to General Queue</div>
+          <div class="form-group"><label class="form-label">Customer Name</label><input type="text" class="form-input" placeholder="Full name" id="general-name"/></div>
+          <div class="form-group"><label class="form-label">Account Number</label><input type="text" class="form-input" placeholder="PK00 XXXX 0000 0000" id="general-account"/></div>
+          <div class="form-group"><label class="form-label">Service Type</label><select class="form-select" id="general-service"><option>Fund Transfer</option><option>Account Opening</option><option>Cheque Deposit</option><option>Statement Request</option><option>Account Update</option><option>Debit Card Issue</option><option>Complaint Filing</option></select></div>
+          <div class="form-group"><label class="form-label">Estimated Service Time (minutes)</label><input type="number" class="form-input" placeholder="e.g. 15" id="general-time" min="1" max="60"/><div class="form-hint">Time quantum is 5 min. Customer re-enters if not done within quantum.</div></div>
+          <div style="display:flex;gap:10px"><button class="btn btn-primary" onclick="issueToken('general')">Join Queue</button><button class="btn btn-ghost" onclick="clearForm('general')">Clear</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Round Robin Execution Trace (Quantum = 5 min)</div>
+        <div style="overflow-x:auto;padding-bottom:4px">
+          <div style="display:flex;gap:3px;min-width:600px;height:32px;align-items:stretch">
+            <div style="background:#10b981;border-radius:4px;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,0.8);font-size:11px;font-weight:700;flex:5">G-311</div>
+            <div style="background:#34d399;border-radius:4px;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,0.8);font-size:11px;font-weight:700;flex:5">G-309</div>
+            <div style="background:#6ee7b7;border-radius:4px;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,0.7);font-size:11px;font-weight:700;flex:4">G-312</div>
+            <div style="background:#a7f3d0;border-radius:4px;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,0.7);font-size:11px;font-weight:700;flex:5">G-307</div>
+            <div style="background:#10b981;border-radius:4px;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,0.8);font-size:11px;font-weight:700;flex:5">G-309↩</div>
+            <div style="background:#34d399;border-radius:4px;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,0.8);font-size:11px;font-weight:700;flex:5">G-307↩</div>
+          </div>
+          <div style="display:flex;gap:3px;min-width:600px;font-size:10px;color:var(--text-muted);margin-top:4px;font-family:'JetBrains Mono',monospace">
+            <div style="flex:5;text-align:center">0</div><div style="flex:5;text-align:center">5</div><div style="flex:4;text-align:center">10</div><div style="flex:5;text-align:center">14</div><div style="flex:5;text-align:center">19</div><div style="flex:5;text-align:center">26</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:12px">↩ = Re-entered queue after quantum expiry</div>
+      </div>
+    </div>
+
+    <!-- ── LOAN PROCESSING PAGE ── -->
+    <div class="page" id="page-loans" data-algo="ljf">
+      <div class="section-header"><h1>Loan Processing Center</h1><p>Complex loan applications, investment portfolios, and long-form financial services. Longest tasks handled first.</p><div class="algo-tag">◈ Longest Job First (LJF) — Non-Preemptive</div></div>
+      <div class="algo-info"><div class="algo-info-icon">🧠</div><div class="algo-info-text"><strong>Longest Job First (LJF) Algorithm</strong>The process with the longest estimated burst time is selected first. This ensures complex tasks get dedicated officer attention. Completing complex tasks first frees up specialised resources. Suitable for loan approvals, investment planning, and KYC verifications.</div></div>
+      <div class="grid-4" style="margin-bottom:24px">
+        <div class="stat-card purple"><div class="stat-label">Active Applications</div><div class="stat-value" style="color:#c4b5fd">9</div><div class="stat-sub">Avg burst: 47 min</div></div>
+        <div class="stat-card purple"><div class="stat-label">Under Review</div><div class="stat-value" style="color:#c4b5fd">4</div><div class="stat-sub">Awaiting docs</div></div>
+        <div class="stat-card purple"><div class="stat-label">Approved Today</div><div class="stat-value" style="color:#c4b5fd">12</div><div class="stat-sub">PKR 84M disbursed</div></div>
+        <div class="stat-card purple"><div class="stat-label">Rejection Rate</div><div class="stat-value" style="color:#c4b5fd">8<span style="font-size:14px">%</span></div><div class="stat-sub">Below 15% target</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="section-title">LJF Application Queue</div>
+          <div class="table-wrap"><table><thead><tr><th>Token</th><th>Loan Type</th><th>Amount</th><th>Burst Time</th><th>Status</th></tr></thead><tbody>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">L-0031</span></td><td>Corporate Loan</td><td>PKR 50M</td><td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent-purple)">90 min</span></td><td><span class="badge badge-green">● Processing</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">L-0029</span></td><td>SME Business</td><td>PKR 5M</td><td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent-purple)">60 min</span></td><td><span class="badge badge-yellow">● Next</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">L-0033</span></td><td>Home Loan</td><td>PKR 8M</td><td><span style="font-family:'JetBrains Mono',monospace;color:#a78bfa">45 min</span></td><td><span class="badge badge-gray">Waiting</span></td></tr>
+            <tr><td><span style="font-family:'JetBrains Mono',monospace;font-size:12px">L-0030</span></td><td>Car Finance</td><td>PKR 2.5M</td><td><span style="font-family:'JetBrains Mono',monospace;color:#c4b5fd">30 min</span></td><td><span class="badge badge-gray">Waiting</span></td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="section-title">New Loan Application</div>
+          <div class="form-group"><label class="form-label">Applicant Name</label><input type="text" class="form-input" placeholder="Full legal name" id="loan-name"/></div>
+          <div class="form-group"><div class="grid-2"><div><label class="form-label">Loan Type</label><select class="form-select" id="loan-type"><option value="90">Corporate Loan</option><option value="60">SME Business</option><option value="45">Home Loan</option><option value="30">Car Finance</option><option value="15">Personal Loan</option></select></div><div><label class="form-label">Amount (PKR)</label><input type="number" class="form-input" placeholder="e.g. 5000000" id="loan-amount"/></div></div></div>
+          <div class="form-group"><label class="form-label">CNIC / NTN</label><input type="text" class="form-input" placeholder="XXXXX-XXXXXXX-X" id="loan-cnic"/></div>
+          <div class="form-group"><label class="form-label">Monthly Income (PKR)</label><input type="number" class="form-input" placeholder="e.g. 150000" id="loan-income"/></div>
+          <div style="display:flex;gap:10px"><button class="btn btn-primary" onclick="issueToken('loan')">Submit Application</button><button class="btn btn-ghost" onclick="clearForm('loan')">Clear</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">LJF Burst Time Visualization</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="meter-row"><div class="meter-label">L-0031 (Corp)</div><div class="meter-bar" style="height:18px"><div class="meter-fill" style="width:100%;background:linear-gradient(90deg,#7c3aed,#8b5cf6)"></div></div><div class="meter-val" style="width:60px">90 min</div></div>
+          <div class="meter-row"><div class="meter-label">L-0029 (SME)</div><div class="meter-bar" style="height:18px"><div class="meter-fill" style="width:67%;background:linear-gradient(90deg,#6d28d9,#7c3aed)"></div></div><div class="meter-val" style="width:60px">60 min</div></div>
+          <div class="meter-row"><div class="meter-label">L-0033 (Home)</div><div class="meter-bar" style="height:18px"><div class="meter-fill" style="width:50%;background:linear-gradient(90deg,#5b21b6,#6d28d9)"></div></div><div class="meter-val" style="width:60px">45 min</div></div>
+          <div class="meter-row"><div class="meter-label">L-0030 (Car)</div><div class="meter-bar" style="height:18px"><div class="meter-fill" style="width:33%;background:#4c1d95"></div></div><div class="meter-val" style="width:60px">30 min</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── QUEUE MONITOR PAGE ── -->
+    <div class="page" id="page-queue_mgmt">
+      <div class="section-header"><h1>Queue Monitor</h1><p>Real-time view of all scheduling queues across all four banking sections.</p></div>
+      <div class="highlight-box warning" style="margin-bottom:24px"><span style="font-size:20px">⚠</span><div><div style="font-size:13px;font-weight:500;color:#f59e0b;margin-bottom:2px">High Load Alert</div><div style="font-size:12px;color:var(--text-muted)">Utility (SJF) counter queue has exceeded 40 customers. Consider opening an additional window.</div></div></div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-title">All Queues Overview</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+          <div><div style="font-size:12px;font-weight:600;color:#f59e0b;margin-bottom:8px">PRIORITY — Senior</div><div class="queue-strip"><div class="queue-item" style="background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.2)"><div class="q-id">S-094</div><div>P1</div></div><div class="queue-item" style="background:rgba(239,68,68,0.08)"><div class="q-id">S-095</div><div>P1</div></div><div class="queue-item" style="background:rgba(245,158,11,0.1)"><div class="q-id">S-096</div><div>P2</div></div><div class="queue-item" style="opacity:0.5"><div class="q-id">+15</div><div>more</div></div></div></div>
+          <div><div style="font-size:12px;font-weight:600;color:#3b82f6;margin-bottom:8px">SJF — Utility</div><div class="queue-strip"><div class="queue-item" style="background:rgba(59,130,246,0.12);border-color:rgba(59,130,246,0.2)"><div class="q-id">U-221</div><div>1m</div></div><div class="queue-item" style="background:rgba(59,130,246,0.08)"><div class="q-id">U-218</div><div>1m</div></div><div class="queue-item" style="background:rgba(59,130,246,0.06)"><div class="q-id">U-215</div><div>2m</div></div><div class="queue-item" style="opacity:0.5"><div class="q-id">+40</div><div>more</div></div></div></div>
+          <div><div style="font-size:12px;font-weight:600;color:#10b981;margin-bottom:8px">Round Robin — General</div><div class="queue-strip"><div class="queue-item" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.2)"><div class="q-id">G-311</div><div>3m↻</div></div><div class="queue-item" style="background:rgba(16,185,129,0.08)"><div class="q-id">G-309</div><div>12m</div></div><div class="queue-item" style="opacity:0.5"><div class="q-id">+29</div><div>more</div></div></div></div>
+          <div><div style="font-size:12px;font-weight:600;color:#8b5cf6;margin-bottom:8px">LJF — Loans</div><div class="queue-strip"><div class="queue-item" style="background:rgba(139,92,246,0.12);border-color:rgba(139,92,246,0.2)"><div class="q-id">L-031</div><div>90m</div></div><div class="queue-item" style="background:rgba(139,92,246,0.08)"><div class="q-id">L-029</div><div>60m</div></div><div class="queue-item" style="opacity:0.5"><div class="q-id">+7</div><div>more</div></div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Scheduling Metrics</div>
+        <table><thead><tr><th>Section</th><th>Algorithm</th><th>Queue</th><th>Avg Wait</th><th>Avg Turnaround</th><th>Throughput/hr</th><th>CPU Util.</th><th>Status</th></tr></thead><tbody>
+          <tr><td>Senior Citizens</td><td><span class="badge badge-yellow">PRIORITY</span></td><td>18</td><td>6.1 min</td><td>10.4 min</td><td>12/hr</td><td>72%</td><td><span class="badge badge-green">Normal</span></td></tr>
+          <tr><td>Utility Payments</td><td><span class="badge badge-blue">SJF</span></td><td>43</td><td>3.8 min</td><td>6.2 min</td><td>42/hr</td><td>95%</td><td><span class="badge badge-red">High Load</span></td></tr>
+          <tr><td>General Services</td><td><span class="badge badge-green">ROUND ROBIN</span></td><td>31</td><td>22 min</td><td>27 min</td><td>8/hr</td><td>78%</td><td><span class="badge badge-yellow">Moderate</span></td></tr>
+          <tr><td>Loan Processing</td><td><span class="badge badge-purple">LJF</span></td><td>9</td><td>47 min</td><td>94 min</td><td>1/hr</td><td>55%</td><td><span class="badge badge-green">Normal</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ── REPORTS PAGE ── -->
+    <div class="page" id="page-reports">
+      <div class="section-header"><h1>Reports & Analytics</h1><p>Performance summaries for all scheduling algorithms and service counters.</p></div>
+      <div class="grid-3" style="margin-bottom:24px">
+        <div class="stat-card green"><div class="stat-label">Total Processed</div><div class="stat-value" style="color:#6ee7b7">1,084</div><div class="stat-sub">Today across all sections</div></div>
+        <div class="stat-card blue"><div class="stat-label">Total Revenue</div><div class="stat-value" style="color:#93c5fd">PKR 2.1B</div><div class="stat-sub">Transactions today</div></div>
+        <div class="stat-card gold"><div class="stat-label">Efficiency Score</div><div class="stat-value" style="color:var(--accent-gold-light)">91<span style="font-size:14px">%</span></div><div class="stat-sub">↑ 4% from last month</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-title">Algorithm Performance Report</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:24px">
+          <div><div style="font-size:13px;font-weight:600;color:#f59e0b;margin-bottom:12px">Priority Scheduling — Senior</div><div class="meter-row"><div class="meter-label">Fairness</div><div class="meter-bar"><div class="meter-fill" style="width:95%;background:#f59e0b"></div></div><div class="meter-val">95%</div></div><div class="meter-row"><div class="meter-label">Throughput</div><div class="meter-bar"><div class="meter-fill" style="width:60%;background:#f59e0b"></div></div><div class="meter-val">60%</div></div><div class="meter-row"><div class="meter-label">Wait Optim.</div><div class="meter-bar"><div class="meter-fill" style="width:78%;background:#f59e0b"></div></div><div class="meter-val">78%</div></div></div>
+          <div><div style="font-size:13px;font-weight:600;color:#3b82f6;margin-bottom:12px">SJF — Utility Payments</div><div class="meter-row"><div class="meter-label">Fairness</div><div class="meter-bar"><div class="meter-fill" style="width:55%;background:#3b82f6"></div></div><div class="meter-val">55%</div></div><div class="meter-row"><div class="meter-label">Throughput</div><div class="meter-bar"><div class="meter-fill" style="width:97%;background:#3b82f6"></div></div><div class="meter-val">97%</div></div><div class="meter-row"><div class="meter-label">Wait Optim.</div><div class="meter-bar"><div class="meter-fill" style="width:93%;background:#3b82f6"></div></div><div class="meter-val">93%</div></div></div>
+          <div><div style="font-size:13px;font-weight:600;color:#10b981;margin-bottom:12px">Round Robin — General</div><div class="meter-row"><div class="meter-label">Fairness</div><div class="meter-bar"><div class="meter-fill" style="width:99%;background:#10b981"></div></div><div class="meter-val">99%</div></div><div class="meter-row"><div class="meter-label">Throughput</div><div class="meter-bar"><div class="meter-fill" style="width:70%;background:#10b981"></div></div><div class="meter-val">70%</div></div><div class="meter-row"><div class="meter-label">Wait Optim.</div><div class="meter-bar"><div class="meter-fill" style="width:65%;background:#10b981"></div></div><div class="meter-val">65%</div></div></div>
+          <div><div style="font-size:13px;font-weight:600;color:#8b5cf6;margin-bottom:12px">LJF — Loan Processing</div><div class="meter-row"><div class="meter-label">Fairness</div><div class="meter-bar"><div class="meter-fill" style="width:45%;background:#8b5cf6"></div></div><div class="meter-val">45%</div></div><div class="meter-row"><div class="meter-label">Throughput</div><div class="meter-bar"><div class="meter-fill" style="width:40%;background:#8b5cf6"></div></div><div class="meter-val">40%</div></div><div class="meter-row"><div class="meter-label">Wait Optim.</div><div class="meter-bar"><div class="meter-fill" style="width:30%;background:#8b5cf6"></div></div><div class="meter-val">30%</div></div></div>
+        </div>
+      </div>
+      <div class="card"><div class="section-title">Export Reports</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="showToast('Generating daily report...','info')">📄 Daily Report</button><button class="btn btn-ghost" onclick="showToast('Algorithm analysis exported','success')">📊 Algorithm Analysis</button><button class="btn btn-ghost" onclick="showToast('Queue logs downloaded','success')">📋 Queue Logs</button></div></div>
+    </div>
+
+    <!-- ── SETTINGS PAGE ── -->
+    <div class="page" id="page-settings">
+      <div class="section-header"><h1>System Settings</h1><p>Configure scheduling parameters, branch settings, and account preferences.</p></div>
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:20px">
+          <div class="section-title">Scheduling Configuration</div>
+          <div class="form-group"><label class="form-label">Round Robin Quantum (minutes)</label><input type="number" class="form-input" value="5" min="1" max="30"/><div class="form-hint">Applied to General Services counter</div></div>
+          <div class="form-group"><label class="form-label">Max Queue Size — Utility (SJF)</label><input type="number" class="form-input" value="60"/></div>
+          <div class="form-group"><label class="form-label">Priority Aging Threshold (minutes)</label><input type="number" class="form-input" value="30"/><div class="form-hint">Auto-upgrade priority if waiting exceeds threshold</div></div>
+          <div class="form-group"><label class="form-label">Senior Citizen Age Threshold</label><input type="number" class="form-input" value="65"/></div>
+          <button class="btn btn-primary" onclick="showToast('Settings saved successfully','success')">Save Configuration</button>
+        </div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="section-title">My Account</div>
+          <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" id="settings-name"/></div>
+          <div class="form-group"><label class="form-label">Email Address</label><input type="text" class="form-input" id="settings-email" readonly style="opacity:0.6;cursor:not-allowed"/></div>
+          <div class="form-group"><label class="form-label">Account Type</label><input type="text" class="form-input" id="settings-acctype" readonly style="opacity:0.6;cursor:not-allowed"/></div>
+          <div class="form-group"><label class="form-label">Phone Number</label><input type="text" class="form-input" id="settings-phone"/></div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="showToast('Profile updated','success')">Update Profile</button>
+            <button class="btn btn-ghost" style="color:var(--accent-red);border-color:rgba(239,68,68,0.3)" onclick="doLogout()">Sign Out</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Algorithm Integration Points</div>
+        <div class="algo-info" style="margin-bottom:0"><div class="algo-info-icon">👥</div><div class="algo-info-text"><strong>Teammate Hooks</strong>The following endpoints are available for algorithm implementations.<br/><br/><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#93c5fd">/api/queue/senior → Priority Scheduler hook<br/>/api/queue/utility → SJF Scheduler hook<br/>/api/queue/general → Round Robin hook (quantum configurable)<br/>/api/queue/loans → LJF Scheduler hook</span></div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Token Issued</div>
+    <div class="modal-sub" id="modalSub">Your token has been added to the queue.</div>
+    <div id="modalBody"></div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">Done</button></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// USER STORE (in-memory — swap for backend)
+// ══════════════════════════════════════
+const DB = {};  // email -> user object
+let currentUser = null;
+let accCounter = 1000;
+
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+  document.getElementById('form-login').classList.toggle('active', tab === 'login');
+  document.getElementById('form-signup').classList.toggle('active', tab === 'signup');
+  clearErrors();
+}
+
+function clearErrors() {
+  ['login-err','login-ok','su-err','su-ok'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) { el.classList.remove('show'); el.textContent = ''; }
+  });
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.classList.add('show');
+}
+function showOk(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.classList.add('show');
+}
+
+// ── SIGNUP ──
+function doSignup() {
+  clearErrors();
+  const fname = document.getElementById('su-fname').value.trim();
+  const lname = document.getElementById('su-lname').value.trim();
+  const cnic  = document.getElementById('su-cnic').value.trim();
+  const email = document.getElementById('su-email').value.trim().toLowerCase();
+  const phone = document.getElementById('su-phone').value.trim();
+  const type  = document.getElementById('su-type').value;
+  const pass  = document.getElementById('su-pass').value;
+
+  if (!fname || !lname) { showError('su-err', 'Please enter your full name.'); return; }
+  if (!email || !email.includes('@')) { showError('su-err', 'Please enter a valid email address.'); return; }
+  if (pass.length < 6) { showError('su-err', 'Password must be at least 6 characters.'); return; }
+  if (DB[email]) { showError('su-err', 'An account with this email already exists. Please sign in.'); return; }
+
+  accCounter++;
+  const user = {
+    fname, lname,
+    fullName: fname + ' ' + lname,
+    initials: (fname[0] + lname[0]).toUpperCase(),
+    cnic, email, phone, type, pass,
+    accId: 'ACC-' + String(accCounter).padStart(4,'0'),
+    joined: new Date().toLocaleDateString('en-PK', {day:'2-digit', month:'short', year:'numeric'})
+  };
+  DB[email] = user;
+
+  showOk('su-ok', 'Account created! Signing you in…');
+  setTimeout(() => loginSuccess(user), 900);
+}
+
+// ── LOGIN ──
+function doLogin() {
+  clearErrors();
+  const email = document.getElementById('li-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('li-pass').value;
+
+  if (!email) { showError('login-err', 'Please enter your email address.'); return; }
+  if (!pass)  { showError('login-err', 'Please enter your password.'); return; }
+
+  const user = DB[email];
+  if (!user) { showError('login-err', 'No account found with this email. Please create an account first.'); return; }
+  if (user.pass !== pass) { showError('login-err', 'Incorrect password. Please try again.'); return; }
+
+  loginSuccess(user);
+}
+
+// ── LOGIN SUCCESS ──
+function loginSuccess(user) {
+  currentUser = user;
+
+  // Update sidebar
+  document.getElementById('sb-avatar').textContent = user.initials;
+  document.getElementById('sb-name').textContent   = user.fullName;
+  document.getElementById('sb-id').textContent     = user.accId;
+
+  // Update topbar
+  document.getElementById('tb-avatar').textContent = user.initials;
+  document.getElementById('tb-name').textContent   = user.fname;
+
+  // Update dashboard greeting banner
+  document.getElementById('gb-name').textContent   = user.fullName;
+  document.getElementById('gb-role').textContent   = user.type + ' · ' + user.accId;
+  document.getElementById('gb-joined').textContent = 'Joined: ' + (user.joined || '—');
+  document.getElementById('gb-email').textContent  = user.email;
+
+  // Update settings page
+  document.getElementById('settings-name').value    = user.fullName;
+  document.getElementById('settings-email').value   = user.email;
+  document.getElementById('settings-acctype').value = user.type;
+  document.getElementById('settings-phone').value   = user.phone || '';
+
+  // Swap screens
+  document.getElementById('auth-screen').style.display = 'none';
+  const app = document.getElementById('app-screen');
+  app.style.display = 'flex';
+  app.classList.add('visible');
+
+  showToast('Welcome, ' + user.fname + '! 👋', 'success');
+}
+
+// ── LOGOUT ──
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('app-screen').classList.remove('visible');
+  document.getElementById('auth-screen').style.display = 'flex';
+  // clear login fields
+  document.getElementById('li-email').value = '';
+  document.getElementById('li-pass').value  = '';
+  clearErrors();
+  switchTab('login');
+}
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+const titles = {
+  dashboard:  ['Dashboard','Overview'],
+  senior:     ['Senior Citizens Counter','Priority Scheduling'],
+  utility:    ['Utility Bill Payments','SJF Scheduling'],
+  general:    ['General Services','Round Robin'],
+  loans:      ['Loan Processing Center','LJF Scheduling'],
+  queue_mgmt: ['Queue Monitor','All Sections'],
+  reports:    ['Reports & Analytics','Performance'],
+  settings:   ['System Settings','Configuration'],
+};
+
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if (target) target.classList.add('active');
+  const navEl = document.querySelector('[data-page="' + page + '"]');
+  if (navEl) navEl.classList.add('active');
+  const t = titles[page] || [page,''];
+  document.getElementById('topbarTitle').textContent = t[0];
+  document.getElementById('topbarCrumb').textContent = t[1];
+  if (window.innerWidth <= 900) closeSidebar();
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlayBg').classList.toggle('open'); }
+function closeSidebar()  { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlayBg').classList.remove('open'); }
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+let toastCount = 0;
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const id = 'toast-' + (toastCount++);
+  const el = document.createElement('div');
+  el.className = 'toast ' + type; el.id = id;
+  el.innerHTML = '<div class="toast-icon"></div><span>' + msg + '</span>';
+  container.appendChild(el);
+  setTimeout(() => {
+    const t = document.getElementById(id);
+    if (t) { t.style.opacity='0'; t.style.transform='translateY(8px)'; t.style.transition='all .3s ease'; setTimeout(()=>t.remove(),300); }
+  }, 3200);
+}
+
+// ══════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════
+function openModal(title, sub, body) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalSub').textContent   = sub;
+  document.getElementById('modalBody').innerHTML    = body;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
+
+// ══════════════════════════════════════
+// TOKEN ISSUANCE
+// ══════════════════════════════════════
+const tokenCounters = { senior:99, utility:225, general:315, loan:35 };
+function issueToken(type) {
+  const nameIds  = { senior:'senior-name', utility:'utility-account', general:'general-name', loan:'loan-name' };
+  const prefixes = { senior:'S', utility:'U', general:'G', loan:'L' };
+  const el = document.getElementById(nameIds[type]);
+  const name = el ? el.value.trim() : '';
+  if (!name) { showToast('Please fill in customer details', 'error'); return; }
+  tokenCounters[type]++;
+  const token = prefixes[type] + '-' + String(tokenCounters[type]).padStart(4,'0');
+  const time  = new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+  const algoLabels = { senior:'Priority Queue — sorted P1→P4', utility:'SJF Queue — sorted by burst time', general:'Round Robin — time quantum 5 min', loan:'LJF Queue — sorted by longest burst' };
+  openModal('Token Issued: ' + token, 'Customer added to queue successfully',
+    '<div style="background:var(--surface2);border-radius:10px;padding:18px;text-align:center;margin-bottom:16px">' +
+    '<div style="font-family:\'DM Serif Display\',serif;font-size:36px;letter-spacing:2px;color:var(--accent-gold)">' + token + '</div>' +
+    '<div style="font-size:12px;color:var(--text-muted);margin-top:6px">Issued at ' + time + '</div></div>' +
+    '<div style="font-size:13px;color:var(--text-dim);margin-bottom:6px"><strong style="color:var(--text)">Customer:</strong> ' + name + '</div>' +
+    '<div style="font-size:12px;color:var(--text-muted);padding:10px 14px;background:rgba(255,255,255,0.03);border-radius:8px;margin-top:8px">' + algoLabels[type] + '</div>'
+  );
+  clearForm(type);
+}
+
+function clearForm(type) {
+  const ids = { senior:['senior-name','senior-age'], utility:['utility-account','utility-amount'], general:['general-name','general-account','general-time'], loan:['loan-name','loan-amount','loan-cnic','loan-income'] };
+  (ids[type]||[]).forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+}
+
+function updateBurstTime() {
+  const sel = document.getElementById('utility-type');
+  const val = sel ? parseInt(sel.value) : 1;
+  const d = document.getElementById('burst-display');
+  if (d) d.textContent = val === 1 ? '1 minute' : val <= 5 ? val + ' minutes' : val + '+ minutes';
+}
+
+// ── RR TIMER ──
+let rrW = 40, rrDir = 1;
+setInterval(() => {
+  rrW += rrDir * 0.5;
+  if (rrW >= 100) rrDir = -1;
+  if (rrW <= 5) { rrW = 40; rrDir = 1; showToast('Quantum expired — G-0311 re-queued', 'info'); }
+  const el = document.getElementById('rr-timer');
+  if (el) el.style.width = rrW + '%';
+}, 200);
+
+// ── CHIP TOGGLE ──
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => c.classList.toggle('active')));
+</script>
+</body>
+</html>
